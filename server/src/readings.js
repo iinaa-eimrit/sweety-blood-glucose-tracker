@@ -71,7 +71,8 @@ export function readingRoutes(pool, { requireUser, today }) {
         [req.user.id, date, id],
       );
       if (count >= SLOTS.length) throw new HttpError(409, 'You can add only 4 readings per day.');
-      throw new HttpError(409, `You already have an ${timeSlot.label} reading for this date.`, 'slot');
+      const article = timeSlot.id === 1 ? 'a' : 'an';
+      throw new HttpError(409, `You already have ${article} ${timeSlot.label} reading for this date.`, 'slot');
     }
   }
 
