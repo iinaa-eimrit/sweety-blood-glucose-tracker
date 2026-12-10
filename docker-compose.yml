@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sweety
+      POSTGRES_USER: sweety
+      POSTGRES_PASSWORD: sweety_local
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - sweety-data:/var/lib/postgresql/data
+      - ./server/db/create-test-db.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sweety -d sweety"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://sweety:sweety_local@db:5432/sweety
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Kolkata}
+      APP_SECURE_COOKIE: "false"
+      PORT: 3001
+    ports:
+      - "127.0.0.1:${PORT:-3001}:3001"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "npm run db:migrate && exec node server/src/index.js"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+volumes:
+  sweety-data:

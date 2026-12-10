@@ -1,0 +1,9 @@
+.git
+.env
+.env.*
+node_modules
+dist
+docs
+coverage
+test-results
+.DS_Store
