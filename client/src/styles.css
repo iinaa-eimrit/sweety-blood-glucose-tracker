@@ -318,12 +318,15 @@ svg { flex: none; }
   .stat-card { padding: 10px; }
   .stat-card dt { align-items: flex-start; flex-direction: column; gap: 5px; font-size: .78rem; }
   .stat-card dd { font-size: 1.5rem; }
-  .stat-card dd span { font-size: .7rem; }
+  .stat-card dd span { display: block; margin-top: 4px; font-size: .7rem; }
   .overview-columns { gap: 13px; }
 }
 
 @media (max-width: 390px) {
   .heading-actions { flex-wrap: wrap; }
+  .heading-actions .button { padding-inline: 11px; }
+  .date-controls .icon-button { width: 26px; }
+  .date-input input { width: 105px; }
   .hero-art { right: 4%; opacity: .4; }
   .profile-name { display: none; }
   .slot-row { gap: 6px; }
