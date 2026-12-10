@@ -4,6 +4,8 @@ import helmet from 'helmet';
 import { accountRoutes } from './auth.js';
 import { calendarDate } from './dates.js';
 import { HttpError } from './http-error.js';
+import { readingRoutes } from './readings.js';
+import { reportRoutes } from './reports.js';
 
 export function createApp(pool, {
   timeZone = 'Asia/Kolkata', secureCookie = false, now = () => new Date(), serveClient = false,
@@ -30,8 +32,10 @@ export function createApp(pool, {
     res.json({ status: 'ok' });
   });
 
-  const { router } = accountRoutes(pool, { now, today, secureCookie });
+  const { router, requireUser } = accountRoutes(pool, { now, today, secureCookie });
   app.use('/api', router);
+  app.use('/api/readings', readingRoutes(pool, { requireUser, today }));
+  app.use('/api/reports', reportRoutes(pool, { requireUser, today }));
   app.use('/api', (_req, _res, next) => next(new HttpError(404, 'API route not found.')));
 
   if (serveClient) app.use(express.static(fileURLToPath(new URL('../../dist', import.meta.url))));
